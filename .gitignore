@@ -184,3 +184,6 @@ config.yaml
 .backup.lock
 # per-run logs are written next to the config dir (already partially covered by *.log)
 logs/
+
+.python-version
+
