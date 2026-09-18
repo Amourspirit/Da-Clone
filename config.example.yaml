@@ -1,0 +1,73 @@
+# da-backup example configuration
+#
+# Copy this file to ~/.config/backup/config.yaml (or point --config at your own
+# path / set $BACKUP_CONFIG). The real config is intentionally NOT committed to
+# the repository — it references machine-specific absolute paths and provider
+# remote names.
+#
+# The remote names (e.g. gdrive:ProjectData, proton:MLData) must correspond to
+# remotes already defined in your rclone config. Create them with:
+#   rclone config        # interactive
+# or:   rclone config create <name> <type>
+#
+# Run `backup validate` once after wiring this up to pre-flight check paths and
+# remotes before the first `backup run`.
+
+schema_version: 1
+
+# ---------------------------------------------------------------------------
+# Default configuration — inherited by every folder unless a folder overrides
+# the same key.
+# ---------------------------------------------------------------------------
+defaults:
+  remote: gdrive:ProjectData      # REQUIRED somewhere (here or per folder). A name from rclone's config.
+  checksum: null                  # null => derive from the target provider (see provider_defaults).
+  exclude:                        # glob patterns, RELATIVE TO EACH FOLDER'S ROOT, additive.
+    - "*.log"
+    - "*.tmp"
+  exclude_logs: true              # sugar -> adds *.log
+  exclude_temp: false             # sugar -> adds *.tmp *.swp *.swo *~ *.bak
+  exclude_node_modules: false     # sugar -> adds node_modules/**
+  exclude_venv: false             # sugar -> adds .venv/** venv/** __pycache__/** *.pyc .ipynb_checkpoints/**
+  subfolder:                      # subfolder-omission policy (see docs/CONFIG.md)
+    marker: .rclone_exclude       # a subfolder containing this file is skipped whole (presence, native rclone).
+                                  # null disables the marker mechanism.
+    rules: .backupignore          # a gitignore-style file whose CONTENTS are honoured, scoped to that
+                                  # subfolder. null disables the rules mechanism.
+
+folders:
+  # A folder with no per-folder keys inherits everything from defaults.
+  - name: research-data
+    path: ~/projects/research/data
+
+  # A folder that overrides the default remote to Proton Drive and forces
+  # checksum (though Proton's provider default is already checksum).
+  - name: ml-models
+    path: ~/projects/ml/models
+    remote: proton:MLData
+    checksum: true
+    exclude:
+      - "*.pkl"
+      - "checkpoints/**"
+
+  # A folder turned off without losing its config — re-enable by flipping this.
+  - name: old-archives
+    path: ~/projects/archives
+    enabled: false
+
+# ---------------------------------------------------------------------------
+# Per-provider defaults. Key is the rclone BACKEND TYPE (the `type` field on
+# a remote, e.g. drive / protondrive). Only `checksum` is modelled today; add
+# more keys here as the tool grows.
+#
+# A provider whose cloud side has unreliable modification times must default
+# checksum: true, otherwise size+mtime change detection misfires. Proton
+# Drive is the known case (see ADR 0002).
+# ---------------------------------------------------------------------------
+provider_defaults:
+  protondrive:
+    checksum: true                # Proton mtime is unreliable; compare by content hash.
+  drive:
+    checksum: false              # Google Drive mtime is reliable; size+mtime is correct + faster.
+  # s3:
+  #   checksum: false
