@@ -159,6 +159,40 @@ run, and the run continues with the other folders.
 > your own OAuth `client_id`/`client_secret` when setting up a Drive remote —
 > it will outlast the shared one.
 
+## Encryption (crypt remotes)
+
+da-backup performs no encryption of its own; rclone does, via its built-in
+`crypt` backend. A crypt remote wraps another remote and encrypts/decrypts
+client-side, so the wrapped provider only ever stores ciphertext.
+
+Set it up once in rclone, then reference the crypt remote like any other:
+
+```sh
+rclone config create gcrypt crypt remote=gdrive:Encrypted
+```
+
+```yaml
+folders:
+  - name: private-data
+    path: ~/projects/private
+    remote: gcrypt:PrivateData
+```
+
+Everything else — exclusions, marker/rules files, `--dry-run`, lockfile — works
+unchanged, because all of it operates on the local (plaintext) side before
+rclone encrypts. Restoring is the same trip in reverse, through the same remote:
+`rclone copy gcrypt:PrivateData /restore/target` (run it manually; da-backup is
+one-way by design, see ADR 0001).
+
+**Checksum and crypt:** crypt remotes store no hashes, so `--checksum` degrades
+to size-only comparison and can silently skip same-size changed files. The
+derived default for crypt is therefore `checksum: false` (mtime/size), and
+`backup validate` warns if an explicit setting forces it on (see ADR 0004).
+Wrap crypt around mtime-reliable providers (`drive`, `s3`, `b2`, `onedrive`) —
+crypt-over-Proton would have neither reliable mtime nor hashes. Crypt passwords
+live in your rclone config; da-backup never sees them (it already refuses to
+run non-interactively against a password-locked rclone config).
+
 ## Failure and state model
 
 - A `run` processes every enabled folder (continue-and-report). Any failed or

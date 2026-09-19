@@ -50,6 +50,17 @@ folders:
       - "*.pkl"
       - "checkpoints/**"
 
+  # An encrypted folder: `gcrypt` is a crypt remote wrapping gdrive — client-side
+  # encryption, the provider only ever sees ciphertext. Create it once with
+  #   rclone config create gcrypt crypt remote=gdrive:Encrypted
+  # then reference it like any other remote. Restore by copying back through the
+  # same remote: rclone copy gcrypt:PrivateData /restore/target
+  # (checksum is left at its derived default — crypt stores no hashes; see
+  # ADR 0004. `backup validate` warns if you force it on.)
+  # - name: private-data
+  #   path: ~/projects/private
+  #   remote: gcrypt:PrivateData
+
   # A folder turned off without losing its config — re-enable by flipping this.
   - name: old-archives
     path: ~/projects/archives
@@ -69,5 +80,8 @@ provider_defaults:
     checksum: true                # Proton mtime is unreliable; compare by content hash.
   drive:
     checksum: false              # Google Drive mtime is reliable; size+mtime is correct + faster.
+  crypt:
+    checksum: false              # crypt remotes store NO hashes (rclone docs); forcing checksum
+                                  # degrades to size-only and can silently skip changed files.
   # s3:
   #   checksum: false

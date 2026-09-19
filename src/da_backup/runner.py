@@ -212,7 +212,18 @@ class Validator:
             remote = effective_remote(folder, cfg.defaults)
             name = remote.split(":", 1)[0]
             if name in remotes:
-                remote_types[folder.name] = remotes[name].get("type", "")
+                rtype = remotes[name].get("type", "")
+                remote_types[folder.name] = rtype
+                if rtype == "crypt" and effective_checksum(
+                    folder, cfg.defaults, rtype, cfg.provider_defaults
+                ):
+                    issues.append(ValidationIssue(
+                        "warn",
+                        f"folder '{folder.name}': remote '{remote}' is a crypt remote; rclone "
+                        "stores no hashes for crypt, so --checksum degrades to size-only "
+                        "comparison and can silently skip changed files. Set checksum: false "
+                        "(see ADR 0004).",
+                    ))
             else:
                 issues.append(ValidationIssue(
                     "error",

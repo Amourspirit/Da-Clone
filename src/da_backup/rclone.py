@@ -19,12 +19,6 @@ from . import __version__
 # Minimum rclone version required (Proton Drive support landed at 1.64).
 MIN_RCLONE_VERSION = (1, 64)
 
-# Backend type names that have reliable cloud-side mtime (size+mtime comparison
-# is correct). Any type NOT in this set is treated as unreliable-mtime, so the
-# provider-derived default for checksum is True. (See ADR 0002.)
-RELIABLE_MTIME_BACKENDS = {"drive", "s3", "b2", "onedrive", "azureblob", "google drive"}
-
-
 @dataclass
 class CommandResult:
     args: List[str]

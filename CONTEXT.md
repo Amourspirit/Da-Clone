@@ -27,6 +27,11 @@ Glossary of the domain. No implementation detail here — that belongs in ADRs a
   A provider is addressed through one or more remotes. New providers are supported purely
   by naming a new remote — no tool code change is required.
 
+- **Crypt remote** — a remote of type `crypt` that wraps another remote and
+  encrypts/decrypts client-side (rclone's built-in encryption layer). Not a Provider:
+  the wrapped provider only ever stores ciphertext. Referenced like any other remote;
+  the tool performs no encryption of its own.
+
 - **Omission / exclusion** — a rule that causes matching files or folders to be skipped.
   Omissions are **additive-only**: the model starts from "include everything" and skips
   named things. There are no allowlists ("include only X").
