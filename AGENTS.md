@@ -3,15 +3,16 @@
 ## Setup
 
 ```sh
-pip install -e .[dev]
+uv sync --extra dev
 ```
 
+Package management is uv (see [uv.lock](uv.lock)); do not use `pip`.
 Python 3.9+. Requires `rclone` on PATH (>= 1.64).
 
 ## Commands
 
-- `pytest` — run tests (testpaths = `tests`, pythonpath = `src`)
-- `pytest tests/test_schema.py` — single file
+- `uv run pytest` — run tests (testpaths = `tests`, pythonpath = `src`)
+- `uv run pytest tests/test_schema.py` — single file
 - `backup` — CLI entrypoint (`backup run`, `backup validate`, `backup version`)
 - `backup run --dry-run` — preview without transferring
 

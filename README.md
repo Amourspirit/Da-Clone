@@ -23,8 +23,10 @@ marker/rules files fine-tune omissions.
 
 ## Install
 
+Package management uses [uv](https://docs.astral.sh/uv/):
+
 ```sh
-pip install -e .[dev]      # editable, with tests
+uv sync --extra dev      # creates .venv, editable install + test deps
 ```
 
 Requires Python 3.9+ and an rclone on `PATH` (>= 1.64; `rclone --version` to check).
