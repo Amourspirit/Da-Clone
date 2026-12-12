@@ -194,7 +194,7 @@ def cmd_run(args) -> int:
     print()
 
     # Per-run log (append) + failure summary.
-    _write_run_log(config_path, report, args.verbose)
+    _write_run_log(config_path, report)
 
     if any_failed:
         print("completed with errors (see above)", file=sys.stderr)
@@ -209,7 +209,7 @@ def _config_path(args) -> "Optional[Path]":
     return find_config_path(args.config)
 
 
-def _write_run_log(config_path: Path, report, verbose: bool) -> None:
+def _write_run_log(config_path: Path, report) -> None:
     try:
         log_dir = config_path.parent / "logs"
         log_dir.mkdir(parents=True, exist_ok=True)
@@ -223,7 +223,7 @@ def _write_run_log(config_path: Path, report, verbose: bool) -> None:
             lines.append(f"[{status}] {o.name} -> {o.remote}")
             if o.skipped_reason:
                 lines.append(f"    reason: {o.skipped_reason}")
-            if verbose and o.errors:
+            if o.errors:
                 lines.append(o.errors)
         log_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     except OSError:
